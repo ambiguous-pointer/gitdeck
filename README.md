@@ -61,6 +61,8 @@ every action shows the exact `git` command it runs and the raw output it produce
   toasts, skeletons, empty states, zero layout jank.
 - **Cross-platform**: Windows and Linux. No shell interpolation of user input, safe argument arrays,
   UTF-8, long paths, CRLF-safe.
+- **LAN access**: run with `HOST=0.0.0.0` to open GitDeck from any device on your network;
+  an optional `GITDECK_TOKEN` access token (bearer auth + token prompt in the UI) protects the API.
 
 ## 🚀 Quick start
 
@@ -100,20 +102,37 @@ The target machine still needs a `git` executable on PATH. See
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `HOST` | `127.0.0.1` | Bind address (keep loopback-only unless behind a trusted proxy) |
+| `HOST` | `127.0.0.1` | Bind address; `0.0.0.0` exposes the UI/API on the LAN |
 | `PORT` | `4319` | API / production web port |
+| `GITDECK_TOKEN` | *(unset)* | Optional access token; when set, `/api/*` requires `Authorization: Bearer <token>` |
 | `GITDECK_HOME` | `<repo>/.gitdeck` or `~/.gitdeck` | Data directory (`repos.json`, `settings.json`) |
 | `GIT_BIN` | `git` | Path to the git executable |
-| `CORS_ORIGIN` | `http://127.0.0.1:5188,...` | Allowed web origins (comma separated) |
+| `CORS_ORIGIN` | `http://127.0.0.1:5188,...` | Allowed web origins (comma separated); `*` for dev only |
 | `COMMAND_TIMEOUT_MS` | `120000` | Hard timeout for a single git command |
 | `LOG_LEVEL` | `info` | pino log level |
+| `VITE_HOST` / `VITE_API_TARGET` / `VITE_PORT` | `127.0.0.1` / `http://127.0.0.1:4319` / `5188` | Vite dev server (LAN dev) |
+
+### LAN access
+
+By default GitDeck listens on loopback only. To open it from a phone, tablet or
+another computer on your network:
+
+```bash
+HOST=0.0.0.0 GITDECK_TOKEN="$(openssl rand -hex 24)" ./gitdeck
+# startup log prints the reachable URLs, e.g. http://192.168.1.42:4319
+```
+
+The web app asks for the token once and stores it in the browser; you can also
+share `http://<lan-ip>:4319/?token=<token>`. Remember to allow the port in your
+firewall (Private profile only). Full guide:
+[docs/NETWORK.md](docs/NETWORK.md).
 
 ## 📦 Releases & CI/CD
 
 Two GitHub Actions workflows ship the project:
 
 - **CI** (`.github/workflows/ci.yml`) — on every push to `main` and every PR:
-  install, strict typecheck, unit + API tests (53 tests against real git repos),
+  install, strict typecheck, unit + API tests (92 tests against real git repos),
   production build, demo seed + REST smoke test, i18n audit.
 - **Release** (`.github/workflows/release.yml`) — on `v*` tags (or manual
   dispatch): builds the **single-file Node SEA executables** on
@@ -124,8 +143,8 @@ Two GitHub Actions workflows ship the project:
   `gitdeck-macos-arm64` and `SHA256SUMS.txt`.
 
 ```bash
-git tag -a v0.1.0 -m "GitDeck v0.1.0"
-git push origin v0.1.0     # -> Release workflow builds & publishes assets
+git tag -a v0.3.0 -m "GitDeck v0.3.0"
+git push origin v0.3.0     # -> Release workflow builds & publishes assets
 ```
 
 ## 🏗 Architecture
