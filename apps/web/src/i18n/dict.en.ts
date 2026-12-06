@@ -637,6 +637,22 @@ export const en: Record<string, string> = {
   // Repositories
   'toast.repoOpened': 'Repository opened',
 
+  // Auth token dialog
+  'auth.title': 'Access token required',
+  'auth.description': 'This GitDeck server is shared on the network and requires an access token. Ask the person running the server for GITDECK_TOKEN.',
+  'auth.tokenLabel': 'Access token',
+  'auth.tokenPlaceholder': 'Paste the token…',
+  'auth.submit': 'Unlock',
+  'auth.invalid': 'The token was rejected by the server. Check GITDECK_TOKEN and try again.',
+  'auth.required': 'A valid access token is required to use this server.',
+
+  // Network / LAN access
+  'network.lanAccess': 'LAN access',
+  'network.lanHint': 'Set HOST=0.0.0.0 on the server to open GitDeck from other devices on your network.',
+  'network.tokenHint': 'Set GITDECK_TOKEN to require an access token when the server is reachable from the network.',
+  'network.copyUrl': 'Copy URL',
+  'network.notAvailable': 'Not exposed to the network',
+
   // --- reconciled after feature merge ---
   'changes.collapsePanel': 'Collapse panel',
   'changes.commitAndPushHint': 'Commit the staged changes, then push the current branch.',

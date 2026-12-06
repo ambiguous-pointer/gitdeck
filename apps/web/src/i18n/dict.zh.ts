@@ -636,6 +636,22 @@ export const zh: Record<string, string> = {
   // 仓库
   'toast.repoOpened': '仓库已打开',
 
+  // 访问令牌对话框
+  'auth.title': '需要访问令牌',
+  'auth.description': '此 GitDeck 服务器已在网络中共享，需要访问令牌才能使用。请向运行服务器的人索取 GITDECK_TOKEN。',
+  'auth.tokenLabel': '访问令牌',
+  'auth.tokenPlaceholder': '粘贴令牌…',
+  'auth.submit': '解锁',
+  'auth.invalid': '服务器拒绝了该令牌。请检查 GITDECK_TOKEN 后重试。',
+  'auth.required': '使用此服务器需要有效的访问令牌。',
+
+  // 网络 / 局域网访问
+  'network.lanAccess': '局域网访问',
+  'network.lanHint': '在服务器上设置 HOST=0.0.0.0，即可在局域网内的其他设备上打开 GitDeck。',
+  'network.tokenHint': '设置 GITDECK_TOKEN 后，当服务器可从网络访问时将需要输入访问令牌。',
+  'network.copyUrl': '复制链接',
+  'network.notAvailable': '未对网络开放',
+
   // --- reconciled after feature merge ---
   'changes.collapsePanel': '收起面板',
   'changes.commitAndPushHint': '提交已暂存改动后，推送当前分支。',

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { ScannedRepo } from '@gitdeck/shared';
-import { errorMessage } from '@/api/client';
+import { errorMessage, isApiError } from '@/api/client';
 import { useCloseRepo, useOpenRepo, useReposQuery, useScanRepos, useServerSettings } from '@/api/hooks';
 import { useToast } from '@/components/feedback/toast';
 import { Button } from '@/components/ui/button';
@@ -131,6 +131,10 @@ export function WelcomeScreen(): JSX.Element {
 
   const recentRepos = repos.data?.repos ?? [];
   const serverUnreachable = settings.isError && repos.isError;
+  // A 401 means the server is up but wants the LAN access token — do not tell
+  // the user the server is down in that case (the token dialog is already open).
+  const queryError = settings.error ?? repos.error;
+  const unauthorized = isApiError(queryError) && queryError.status === 401;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-thin">
@@ -140,9 +144,11 @@ export function WelcomeScreen(): JSX.Element {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <div className="flex-1">
               <p className="font-medium">
-                {t('error.network', 'Cannot reach the GitDeck server. Is it running?')}
+                {unauthorized
+                  ? t('auth.required', 'A valid access token is required to use this server.')
+                  : t('error.network', 'Cannot reach the GitDeck server. Is it running?')}
               </p>
-              <p className="mt-0.5 text-fg-muted">{errorMessage(settings.error)}</p>
+              <p className="mt-0.5 text-fg-muted">{errorMessage(queryError)}</p>
             </div>
             <button
               type="button"

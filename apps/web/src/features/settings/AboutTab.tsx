@@ -1,4 +1,4 @@
-import { Copy, Cpu, GitBranch, HardDrive, Home, Terminal } from 'lucide-react';
+import { Copy, Cpu, GitBranch, Globe, HardDrive, Home, Terminal } from 'lucide-react';
 import { useHomeQuery, useServerSettings } from '@/api/hooks';
 import { useToast } from '@/components/feedback/toast';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +30,12 @@ export function AboutTab(): JSX.Element {
 
   const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent);
   const mod = isMac ? '⌘' : 'Ctrl';
+
+  // Where this page is actually being served from — sharing that URL is the
+  // easiest way to open GitDeck from another device on the same network.
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+  const loopback = /^(localhost|127\.0\.0\.1|::1|\[::1\])$/i.test(hostname);
 
   const copyDiagnostics = async () => {
     const diagnostics = {
@@ -116,6 +122,29 @@ export function AboutTab(): JSX.Element {
             <CopyButton value={gitPath} label={t('common.copyPath', 'Copy path')} />
           </div>
         </SettingRow>
+      </SettingsSection>
+
+      <SettingsSection title={t('network.lanAccess', 'LAN access')}>
+        <SettingRow label={t('network.lanAccess', 'LAN access')} stacked>
+          <div className="flex w-full items-center gap-1">
+            <ValueChip className="flex-1">
+              <Globe className="h-3 w-3 shrink-0 text-fg-muted" aria-hidden />
+              <span className="truncate font-mono">{origin || '—'}</span>
+            </ValueChip>
+            {loopback ? (
+              <Badge variant="outline">{t('network.notAvailable', 'Not exposed to the network')}</Badge>
+            ) : null}
+            <CopyButton value={origin} label={t('network.copyUrl', 'Copy URL')} />
+          </div>
+        </SettingRow>
+        <p className="border-b border-border-subtle px-3 py-2 text-xs leading-5 text-fg-muted">
+          {loopback
+            ? t('network.lanHint', 'Set HOST=0.0.0.0 on the server to open GitDeck from other devices on your network.')
+            : t(
+                'network.tokenHint',
+                'Set GITDECK_TOKEN to require an access token when the server is reachable from the network.',
+              )}
+        </p>
       </SettingsSection>
 
       <SettingsSection title={t('settings.shortcuts', 'Keyboard shortcuts')}>

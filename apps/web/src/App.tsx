@@ -22,6 +22,7 @@ import { DiffOverlay } from '@/features/diff/DiffOverlay';
 import { CommitDetails } from '@/features/graph/CommitDetails';
 import { GraphView } from '@/features/graph/GraphView';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
+import { AccessTokenDialog } from '@/features/shell/access-token-dialog';
 import { Sidebar } from '@/features/shell/Sidebar';
 import { StatusBar } from '@/features/shell/StatusBar';
 import { TopBar } from '@/features/shell/TopBar';
@@ -54,6 +55,7 @@ export default function App(): JSX.Element {
       <DialogHost />
       <DiffOverlay />
       <CommandPalette />
+      <AccessTokenDialog />
     </div>
   );
 }
