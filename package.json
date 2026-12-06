@@ -1,6 +1,6 @@
 {
   "name": "gitdeck",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "GitDeck — a production-grade, cross-platform web Git GUI (pnpm monorepo)",
   "packageManager": "pnpm@12.15.0",
