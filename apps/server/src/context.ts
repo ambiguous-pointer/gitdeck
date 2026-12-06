@@ -28,6 +28,13 @@ export interface ServerOptions {
   demoRepoPath?: string | null;
   /** Extra environment passed to every git child process (test isolation). */
   gitEnv?: Record<string, string>;
+  /**
+   * Override the access token that guards `/api/*`.
+   *
+   * `undefined` uses `config.accessToken` (from `GITDECK_TOKEN`), `null` or a
+   * blank string explicitly disables auth (used by tests/embedders).
+   */
+  accessToken?: string | null;
 }
 
 export interface ServerContext {

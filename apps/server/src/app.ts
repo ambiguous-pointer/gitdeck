@@ -6,6 +6,7 @@
  */
 import cors from 'cors';
 import express from 'express';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pino from 'pino';
@@ -38,16 +39,74 @@ export const notFound = (message: string) => new ApiError(404, 'NOT_FOUND', mess
 export const gitError = (message: string, details?: unknown) =>
   new ApiError(400, 'GIT_ERROR', message, details);
 
+/** Trim a configured token; blank/undefined means "no auth". */
+function normalizeAccessToken(token: string | null | undefined): string | null {
+  const trimmed = token?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/**
+ * Constant-time token comparison: both sides are hashed with SHA-256 first so
+ * `timingSafeEqual` always sees two fixed-length (32 byte) buffers. Hashing also
+ * keeps the compared length independent of the secret.
+ */
+function tokensMatch(provided: string, expected: string): boolean {
+  const providedDigest = createHash('sha256').update(provided, 'utf8').digest();
+  const expectedDigest = createHash('sha256').update(expected, 'utf8').digest();
+  return timingSafeEqual(providedDigest, expectedDigest);
+}
+
+/** Read the token from `Authorization: Bearer <token>` or `x-gitdeck-token: <token>`. */
+function readRequestToken(req: express.Request): string | null {
+  const authorization = req.headers.authorization;
+  if (typeof authorization === 'string') {
+    const match = /^Bearer\s+(.+)$/i.exec(authorization.trim());
+    const bearer = match?.[1]?.trim();
+    if (bearer) return bearer;
+  }
+  const headerToken = req.headers['x-gitdeck-token'];
+  if (typeof headerToken === 'string') {
+    const trimmed = headerToken.trim();
+    if (trimmed) return trimmed;
+  }
+  return null;
+}
+
+/**
+ * Guard every `/api/*` request with the configured access token.
+ *
+ * Replies 401 with the standard error envelope and a `WWW-Authenticate: Bearer`
+ * challenge. Mounted after CORS (so preflights are answered) and before the API
+ * routers; static web assets are deliberately mounted later and stay public.
+ */
+function createAuthMiddleware(accessToken: string): express.RequestHandler {
+  return (req, res, next) => {
+    const provided = readRequestToken(req);
+    if (provided && tokensMatch(provided, accessToken)) return next();
+    res.setHeader('WWW-Authenticate', 'Bearer');
+    next(new ApiError(401, 'UNAUTHORIZED', 'Missing or invalid access token'));
+  };
+}
+
 export interface CreateAppOptions extends ServerOptions {}
 
 export function createApp(options: CreateAppOptions = {}): express.Express {
   const app = express();
   const ctx = createServerContext(options);
+  // `undefined` falls back to the environment; explicit `null` disables auth.
+  const accessToken = normalizeAccessToken(
+    options.accessToken !== undefined ? options.accessToken : config.accessToken,
+  );
+  const corsOrigin = config.corsOrigins.includes('*')
+    ? '*'
+    : config.corsOrigins.length > 0
+      ? config.corsOrigins
+      : false;
   app.disable('x-powered-by');
 
   app.use(
     cors({
-      origin: config.corsOrigins.length > 0 ? config.corsOrigins : false,
+      origin: corsOrigin,
       credentials: false,
     }),
   );
@@ -61,6 +120,12 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
       customSuccessMessage: (req, res) => `${req.method} ${req.url} -> ${res.statusCode}`,
     }),
   );
+
+  // Token auth covers the API only. The SPA must load first so it can ask the
+  // user for the token, hence the static assets below are never guarded.
+  if (accessToken) {
+    app.use('/api', createAuthMiddleware(accessToken));
+  }
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', app: appInfo(ctx), settings: ctx.settingsStore.get() });

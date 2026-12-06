@@ -388,6 +388,7 @@ export type ApiErrorCode =
   | 'UNSAFE_PATH'
   | 'NOT_A_REPO'
   | 'TIMEOUT'
+  | 'UNAUTHORIZED'
   | 'INTERNAL';
 
 export interface ApiErrorBody {
